@@ -39,10 +39,36 @@ RSpec.describe ECMBlockchain::Asset do
 
         it 'should call the request method with the correct params' do
           expect(ECMBlockchain::Asset).to receive(:request)
-            .with( :post, "/#{identity}#{assets_url}", asset_request ).and_return(
+            .with( :post, "/#{identity}#{assets_url}", asset_request, {} ).and_return(
               asset_response
             )
           ECMBlockchain::Asset.create(identity, asset_request)
+        end
+
+        it 'should pass the member secret as a header' do
+          expect(ECMBlockchain::Asset).to receive(:request)
+            .with( :post, "/#{identity}#{assets_url}", asset_request, { "x-member-secret" => "s3cr3t!" } )
+            .and_return(asset_response)
+          ECMBlockchain::Asset.create(identity, asset_request, "s3cr3t!")
+        end
+      end
+
+      context '200 - with a member secret' do
+        before do
+          stub_request(:post, ECMBlockchain.base_url + "/#{identity}#{assets_url}")
+            .to_return(status: 200, body: asset_response.to_json)
+        end
+
+        it 'should send the x-member-secret header' do
+          ECMBlockchain::Asset.create(identity, asset_request, "s3cr3t!")
+          expect(a_request(:post, ECMBlockchain.base_url + "/#{identity}#{assets_url}")
+            .with(headers: { "x-member-secret" => "s3cr3t!", "Authorization" => "Bearer test12345" })).to have_been_made
+        end
+
+        it 'should not send the header without a member secret' do
+          ECMBlockchain::Asset.create(identity, asset_request)
+          expect(a_request(:post, ECMBlockchain.base_url + "/#{identity}#{assets_url}")
+            .with { |req| !req.headers.key?("X-Member-Secret") }).to have_been_made
         end
       end
 
