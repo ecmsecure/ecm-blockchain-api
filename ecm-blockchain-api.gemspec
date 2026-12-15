@@ -30,7 +30,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   # Uncomment to register a new dependency of your gem
-  spec.add_dependency "httparty", "~> 0.22.0"
+  spec.add_dependency "httparty", "~> 0.24.0"
   spec.add_dependency 'activemodel', '~> 7.0', '>= 7.0.4.3'
 
   spec.add_development_dependency "pry"
