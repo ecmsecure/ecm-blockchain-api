@@ -4,9 +4,11 @@ module ECMBlockchain
     extend ECMBlockchain::Request
 
     class << self
-      def create(identity, data)
+      def create(identity, data, member_secret=nil)
         verify_asset(data)
-        asset(request( :post, "/#{identity}#{ASSET_URL}", data ))
+        headers = {}
+        headers["x-member-secret"] = member_secret if member_secret
+        asset(request( :post, "/#{identity}#{ASSET_URL}", data, headers ))
       end
 
       def timestamp(identity, data)
